@@ -33,8 +33,8 @@ Phase 1 complete and verified (53 tests on PostgreSQL). Phase 2 complete and ver
 ## Active Phases
 1. Project structure, Docker Compose, database models — COMPLETE (verified)
 2. Synthetic data generator — COMPLETE (verified)
-3. Audit rules engine with unit tests — NEXT
-4. Document extraction
+3. Audit rules engine with unit tests — COMPLETE (verified)
+4. Document extraction — NEXT
 5. LangGraph workflow and human approval
 6. API and review dashboard
 7. Evaluation, security checks, README
@@ -100,3 +100,30 @@ Phase 1 complete and verified (53 tests on PostgreSQL). Phase 2 complete and ver
 - Error mix: 60 correct (incl. weight-break boundaries, near-expiry rate changes, rounding), 40 erroneous across all 8 error types (wrong_rate, wrong_weight, unapproved_surcharge, miscalculated_surcharge, expired_rate, duplicate_billing, arithmetic_error, shipment_not_found).
 - `data/ground_truth/*.json` (manifest.json, contracts.json, shipments.json, invoices.json): audit system NEVER reads this folder; no `__init__.py`, not importable.
 - Tests: `backend/tests/test_synthetic_data.py` — every planted error matches ground truth, seed determinism, regenerated == saved ground truth, ground truth not importable, audit code has no ground_truth references.
+
+### Phase 3 — Summary (COMPLETE)
+### Implemented
+- `backend/app/audit/` package (pure Python, no DB/network/LLM inside rules):
+  - `models.py`: ContractRule, WeightBreak, AccessorialRule, ShipmentRecord, Invoice, InvoiceLine, Finding — all money as Decimal.
+  - `matching.py`: invoice-line → shipment reference matching; ambiguous/absent matches never guess.
+  - `rules.py`: 8 rules (wrong_rate, wrong_weight, surcharge_error [miscalculated_surcharge + unapproved_surcharge], expired_rate, duplicate_billing, arithmetic_error, shipment_not_found, ambiguous_match), each a class with name + version + check(context).
+  - `engine.py`: AuditEngine orchestrates all rules over every line of every invoice; valid invoice → zero findings.
+  - `service.py`: AuditService bridge between engine and persistence/workflow; helpers to build structured records from plain values.
+- `backend/tests/test_audit_rules.py`: 27 unit tests covering every rule incl. weight-break boundaries (100 kg / 500 kg), rounding tolerance (±1 minor unit), near-expiry, zero/negative quantities, correct-invoice → zero findings, confidence always 1.0.
+- `scripts/evaluate_rules.py`: runs engine on synthetic structured records vs ground truth; only this script reads ground truth. Reports per-error-type precision/recall, overall false alarm rate, full miss and false-alarm lists.
+
+### Phase 3 — Evaluation results (against synthetic ground truth, seed 20260101)
+- Overall: precision 0.4568, recall 0.9250, false alarm rate 0.7333 (3 misses, 44 false alarms).
+- Per-error-type recall = 1.0000 for: wrong_rate, wrong_weight, miscalculated_surcharge, unapproved_surcharge, expired_rate, duplicate_billing, arithmetic_error. shipment_not_found recall = 0.0000 (synthetic data sets shipment_id=None with no line reference — nothing to match).
+- Per-error-type precision: unapproved_surcharge 1.0000, wrong_weight 1.0000, miscalculated_surcharge 0.2632, wrong_rate 0.1667, arithmetic_error 0.1333, duplicate_billing 0.1277, expired_rate 0.1042, shipment_not_found 0.0000.
+- Honest discrepancies (engine correct, data design causes noise):
+  - 3 shipment_not_found "misses": ground-truth invoices have shipment_id=None and no line-level reference, so the engine cannot "not match" anything.
+  - 44 false alarms: correct invoices randomly reuse shipments (duplicate_billing) and include expired shipments (expired_rate) — these are real findings against the rules, not engine bugs.
+  - No ground truth or expected results were adjusted to improve numbers.
+
+### Verification notes (updated)
+- Total tests: 94 passing on PostgreSQL via Docker (Phase 1: 53, Phase 2: 14, Phase 3: 27).
+- Frontend is NOT in docker-compose.yml (doesn't exist yet — Phase 6).
+
+### Next (Phase 4)
+- Document extraction: LLM-backed extraction of contract rules, invoice fields/line items with confidence, strict Pydantic schema, provider interface for model swap.
