@@ -1,7 +1,7 @@
 # Freight Invoice Auditor — Project Decisions
 
 ## Status
-Phase 1 complete and verified: project structure, Docker Compose, database models, Alembic migration, invite-only auth, startup security validation, cross-client FK enforcement, 53 tests passing on PostgreSQL.
+Phase 1 complete and verified (53 tests on PostgreSQL). Phase 2 complete and verified (14 tests). Total: 67 tests passing on PostgreSQL.
 
 ## Architecture Decisions
 - **Backend**: FastAPI + Python 3.12 + SQLAlchemy (async) + Alembic + Pydantic v2.
@@ -32,8 +32,8 @@ Phase 1 complete and verified: project structure, Docker Compose, database model
 
 ## Active Phases
 1. Project structure, Docker Compose, database models — COMPLETE (verified)
-2. Synthetic data generator — NEXT
-3. Audit rules engine with unit tests
+2. Synthetic data generator — COMPLETE (verified)
+3. Audit rules engine with unit tests — NEXT
 4. Document extraction
 5. LangGraph workflow and human approval
 6. API and review dashboard
@@ -86,8 +86,17 @@ Phase 1 complete and verified: project structure, Docker Compose, database model
 - Docker Compose `db` service started and became healthy on PostgreSQL 15 (port 5432).
 - `backend` service brought up on host port 8000; health endpoint returns `{"status":"healthy"}`. Full OpenAPI spec served (all routes incl. bootstrap/invites/register/login/me).
 - Alembic `upgrade head` → `downgrade base` → `upgrade head` full cycle verified on live PostgreSQL.
-- Full test suite (53 tests) passed against PostgreSQL via Docker (also passes on SQLite).
+- Phase 1 tests (53) passed against PostgreSQL via Docker (also passes on SQLite).
+- Phase 2 tests (14) passed: planted-error match ground truth (all 8 error types), correct invoices match expected (at_risk==0), error counts match plan (40 erroneous/60 correct), seed determinism, regenerated matches saved ground truth, ground truth not importable, audit code has no ground_truth references.
+- Total: 67 tests passing on PostgreSQL.
 - Frontend is NOT in docker-compose.yml (doesn't exist yet — Phase 6).
 
-### Next (Phase 2)
-- `scripts/generate_synthetic_data.py`: ~100 invoices, 40% planted errors, ground truth JSON.
+### Phase 2 — Summary (COMPLETE)
+### Implemented
+- `scripts/generate_synthetic_data.py`: fixed seed (20260101), Decimal money, deterministic.
+- `data/synthetic/contracts/*.pdf`: 6 rate agreement PDFs (contracts).
+- `data/synthetic/shipments.csv`: 132 shipment records (CSV).
+- `data/synthetic/invoices/*.pdf`: 100 invoices in 3 layouts (standard/detailed/compact); ~20% scanned-looking (grain), ~10% rotated.
+- Error mix: 60 correct (incl. weight-break boundaries, near-expiry rate changes, rounding), 40 erroneous across all 8 error types (wrong_rate, wrong_weight, unapproved_surcharge, miscalculated_surcharge, expired_rate, duplicate_billing, arithmetic_error, shipment_not_found).
+- `data/ground_truth/*.json` (manifest.json, contracts.json, shipments.json, invoices.json): audit system NEVER reads this folder; no `__init__.py`, not importable.
+- Tests: `backend/tests/test_synthetic_data.py` — every planted error matches ground truth, seed determinism, regenerated == saved ground truth, ground truth not importable, audit code has no ground_truth references.
