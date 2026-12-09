@@ -23,11 +23,14 @@ class Settings(BaseSettings):
     test_database_url: str = Field(..., alias="TEST_DATABASE_URL")
 
     # LLM
-    llm_provider: str = Field("openai", alias="LLM_PROVIDER")
+    llm_provider: str = Field("fake", alias="LLM_PROVIDER")
     openai_api_key: str | None = Field(None, alias="OPENAI_API_KEY")
     anthropic_api_key: str | None = Field(None, alias="ANTHROPIC_API_KEY")
     llm_model: str = Field("gpt-4o-mini", alias="LLM_MODEL")
     llm_temperature: float = Field(0.0, alias="LLM_TEMPERATURE")
+    llm_max_retries: int = Field(2, alias="LLM_MAX_RETRIES")
+    llm_timeout_seconds: float = Field(60.0, alias="LLM_TIMEOUT_SECONDS")
+    llm_cost_limit_usd: float = Field(1.0, alias="LLM_COST_LIMIT_USD")
 
     # File storage
     upload_dir: str = Field("/app/uploads", alias="UPLOAD_DIR")

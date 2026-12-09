@@ -5,7 +5,7 @@ import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routers import health, auth, clients, agreements, shipments, invoices, findings, disputes, audit
+from app.api.routers import health, auth, clients, agreements, shipments, invoices, findings, disputes, audit, extraction
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)
@@ -66,6 +66,7 @@ app.include_router(invoices.router, prefix="/invoices", tags=["invoices"])
 app.include_router(findings.router, prefix="/findings", tags=["findings"])
 app.include_router(disputes.router, prefix="/disputes", tags=["disputes"])
 app.include_router(audit.router, prefix="/audit", tags=["audit"])
+app.include_router(extraction.router, prefix="/extraction", tags=["extraction"])
 
 
 @app.on_event("startup")
