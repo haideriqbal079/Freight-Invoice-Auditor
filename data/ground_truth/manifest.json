@@ -13,6 +13,6 @@
     "arithmetic_error": 4,
     "shipment_not_found": 5
   },
-  "generated_at": "2026-12-09",
+  "generated_at": "2026-12-10",
   "note": "AUDIT CODE MUST NOT READ THIS FOLDER \u2014 ground truth for tests only."
 }
