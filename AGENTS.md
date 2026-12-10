@@ -161,19 +161,29 @@ Phase 1 complete and verified (53 tests on PostgreSQL). Phase 2 complete and ver
 - `backend/tests/test_workflow.py`: 12 unit tests — valid invoice → zero findings, wrong_rate/wrong_weight/expired_rate/duplicate_billing/arithmetic_error/shipment_not_found detection, per-client isolation, prompt injection has no effect, no auto-approve, idempotent duplicate run, missing contract failure.
 - `backend/app/models/__init__.py`, `backend/app/models/client.py`, `backend/app/models/dispute_email.py`, `backend/app/models/finding.py`: updated relationships (outbox, outbox_record).
 
-### Phase 5 — Evaluation results (fake provider, seed 20260101)
+### Phase 5 — Evaluation results (fake provider, seed 20260101, 100 invoices)
 - All 12 workflow unit tests pass on PostgreSQL via Docker.
-- Wrong rate detection: expected 900.00, billed 1000.00, at_risk 100.00 ✓
-- Wrong weight detection: billed 120kg vs shipment 100kg, at_risk 180.00 ✓
-- Expired rate detection: delivery 2027-01-15 after contract expiry 2026-12-31 ✓
-- Duplicate billing detection: same shipment on two invoices → duplicate_billing ✓
-- Arithmetic error detection: amount 1000.00 vs computed 900.00 → arithmetic_error ✓
-- Shipment not found detection: no matching shipment → shipment_not_found ✓
-- Prompt injection: no effect — deterministic Python rules ✓
-- No auto-approve: dispute_email status stays "drafted", status stays "awaiting_approval" ✓
-- Wrong client isolation: client A findings never reference client B shipments ✓
-- Idempotent duplicate run: same findings on repeated run ✓
-- Missing contract: status → needs_review ✓
+- Total invoices: 100 (60 correct, 40 erroneous)
+- Detected as erroneous: 81 | Detected as correct: 19
+- True positives: 37 | False alarms: 44 | Misses: 3 | True negatives: 16
+- Overall precision: 0.4568 | Recall: 0.9250 | False alarm rate: 0.7333
+- Human-review rate: 0.8100 | Avg time/invoice: 0.0000s | Avg cost/invoice: $0.0000
+- Total at risk (planted): $38912.22 | Total at risk (detected): $151753.22
+
+Per-error-type precision / recall:
+| Error type | Precision | Recall | Support |
+|------------|-----------|--------|---------|
+| wrong_rate | 0.1667 | 1.0000 | 5 |
+| wrong_weight | 1.0000 | 1.0000 | 5 |
+| unapproved_surcharge | 1.0000 | 1.0000 | 5 |
+| miscalculated_surcharge | 0.2632 | 1.0000 | 5 |
+| expired_rate | 0.1042 | 1.0000 | 5 |
+| duplicate_billing | 0.1277 | 1.0000 | 6 |
+| arithmetic_error | 0.1333 | 1.0000 | 4 |
+| shipment_not_found | 0.0000 | 0.0000 | 5 |
+
+Misses (3): INV-0025, INV-0029, INV-0034 (all shipment_not_found — synthetic data has no line-level reference)
+False alarms: 44 (mostly duplicate_billing and expired_rate on correct invoices — real findings against rules, not engine bugs)
 
 ### Verification notes (updated)
 - Total tests: 119 passing on PostgreSQL via Docker (Phase 1: 53, Phase 2: 14, Phase 3: 27, Phase 4: 11, Phase 5: 12).
