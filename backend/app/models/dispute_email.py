@@ -41,6 +41,9 @@ class DisputeEmail(Base):
 
     finding: Mapped["Finding"] = relationship(back_populates="dispute_email")
     invoice: Mapped["Invoice"] = relationship(back_populates="dispute_emails")
+    outbox_record: Mapped["Outbox | None"] = relationship(
+        back_populates="dispute_email", uselist=False, cascade="all, delete-orphan"
+    )
 
     def __repr__(self) -> str:
         return f"<DisputeEmail(id={self.id}, status={self.status})>"

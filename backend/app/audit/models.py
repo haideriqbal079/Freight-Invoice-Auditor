@@ -4,7 +4,7 @@ All money fields use ``decimal.Decimal``.  The engine is pure Python and does
 not depend on SQLAlchemy or any database layer.
 """
 
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Optional
 
@@ -108,7 +108,17 @@ class ContractRule:
         return None
 
     def is_valid_on(self, d: date) -> bool:
-        return self.valid_from <= d <= self.valid_to
+        from_date = self.valid_from
+        to_date = self.valid_to
+        check_date = d
+        # Normalize datetime to date for consistent comparison
+        if isinstance(from_date, datetime):
+            from_date = from_date.date()
+        if isinstance(to_date, datetime):
+            to_date = to_date.date()
+        if isinstance(check_date, datetime):
+            check_date = check_date.date()
+        return from_date <= check_date <= to_date
 
 
 # ---------------------------------------------------------------------------

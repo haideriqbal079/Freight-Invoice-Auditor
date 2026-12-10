@@ -70,6 +70,9 @@ class Finding(Base):
     dispute_email: Mapped["DisputeEmail | None"] = relationship(
         back_populates="finding", uselist=False, cascade="all, delete-orphan"
     )
+    outbox_record: Mapped["Outbox | None"] = relationship(
+        back_populates="finding", uselist=False, cascade="all, delete-orphan"
+    )
 
     __table_args__ = (
         # Composite FKs enforce client matching across related parent records.

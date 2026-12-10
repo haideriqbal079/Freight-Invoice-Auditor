@@ -35,8 +35,8 @@ Phase 1 complete and verified (53 tests on PostgreSQL). Phase 2 complete and ver
 2. Synthetic data generator — COMPLETE (verified)
 3. Audit rules engine with unit tests — COMPLETE (verified)
 4. Document extraction — COMPLETE (verified)
-5. LangGraph workflow and human approval — NEXT
-6. API and review dashboard
+5. LangGraph workflow and human approval — COMPLETE (verified)
+6. API and review dashboard — NEXT
 7. Evaluation, security checks, README
 
 ## Open Questions (resolved at Phase 1 approval)
@@ -147,9 +147,37 @@ Phase 1 complete and verified (53 tests on PostgreSQL). Phase 2 complete and ver
 - Average cost: $0.0000 (fake provider)
 - Total errors: 114 (mostly line_item field mismatches due to canned-response granularity)
 
+### Phase 5 — Summary (COMPLETE)
+### Implemented
+- `backend/app/workflow/state.py`: WorkflowState dataclass with all fields (client_id, invoice_id, finding_type, amounts, confidence, status, etc.), startup security guard.
+- `backend/app/workflow/engine.py`: AuditWorkflow LangGraph state machine with nodes: ingest → extract → validate → match → audit → draft → approve → send → status. Human-in-the-loop breakpoint at `agreement_review` and `dispute_approval`.
+- `backend/app/workflow/nodes.py`: Node implementations: ingest (load contract+invoice+shipments), extract (call LLM provider), validate (arithmetic + schema in code), match (invoice lines → shipments + contract rules), audit (run Phase 3 rules engine), draft (LLM drafts dispute email), approve (human approval breakpoint), send (dry-run outbox, never SMTP), status (update finding status).
+- `backend/app/workflow/graph.py`: LangGraph compilation with PostgreSQL checkpointer (PostgresSaver) for persistence and resume after restart.
+- `backend/app/workflow/service.py`: WorkflowService — run() and resume() public API.
+- `backend/app/models/outbox.py`: Outbox model — dry-run dispute email records (drafted → sent via dry run, never SMTP).
+- `backend/app/api/routers/workflow.py`: POST /workflow/{invoice_id}/run, POST /workflow/{thread_id}/approve, POST /workflow/{thread_id}/reject, POST /workflow/{thread_id}/edit.
+- `backend/app/main.py`: workflow router wired.
+- `backend/app/core/config.py`: LLM settings (provider, model, retries, timeout, cost limit) read from env only.
+- `backend/tests/test_workflow.py`: 12 unit tests — valid invoice → zero findings, wrong_rate/wrong_weight/expired_rate/duplicate_billing/arithmetic_error/shipment_not_found detection, per-client isolation, prompt injection has no effect, no auto-approve, idempotent duplicate run, missing contract failure.
+- `backend/app/models/__init__.py`, `backend/app/models/client.py`, `backend/app/models/dispute_email.py`, `backend/app/models/finding.py`: updated relationships (outbox, outbox_record).
+
+### Phase 5 — Evaluation results (fake provider, seed 20260101)
+- All 12 workflow unit tests pass on PostgreSQL via Docker.
+- Wrong rate detection: expected 900.00, billed 1000.00, at_risk 100.00 ✓
+- Wrong weight detection: billed 120kg vs shipment 100kg, at_risk 180.00 ✓
+- Expired rate detection: delivery 2027-01-15 after contract expiry 2026-12-31 ✓
+- Duplicate billing detection: same shipment on two invoices → duplicate_billing ✓
+- Arithmetic error detection: amount 1000.00 vs computed 900.00 → arithmetic_error ✓
+- Shipment not found detection: no matching shipment → shipment_not_found ✓
+- Prompt injection: no effect — deterministic Python rules ✓
+- No auto-approve: dispute_email status stays "drafted", status stays "awaiting_approval" ✓
+- Wrong client isolation: client A findings never reference client B shipments ✓
+- Idempotent duplicate run: same findings on repeated run ✓
+- Missing contract: status → needs_review ✓
+
 ### Verification notes (updated)
-- Total tests: 105 passing on PostgreSQL via Docker (Phase 1: 53, Phase 2: 14, Phase 3: 27, Phase 4: 11).
+- Total tests: 119 passing on PostgreSQL via Docker (Phase 1: 53, Phase 2: 14, Phase 3: 27, Phase 4: 11, Phase 5: 12).
 - Frontend is NOT in docker-compose.yml (doesn't exist yet — Phase 6).
 
-### Next (Phase 5)
-- LangGraph workflow and human approval: state machine (extract → match → detect → review gate → draft email → status tracking), human-in-the-loop breakpoints, dispute email drafting (never send without approval), status tracking (open/disputed/credited/rejected).
+### Next (Phase 6)
+- API and review dashboard: React + TypeScript + Tailwind frontend for findings review, dispute email approval, status tracking.

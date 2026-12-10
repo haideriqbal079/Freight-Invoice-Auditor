@@ -30,6 +30,7 @@ class Client(Base):
     invite_tokens: Mapped[list["InviteToken"]] = relationship(
         back_populates="client", cascade="all, delete-orphan"
     )
+    outbox: Mapped[list["Outbox"]] = relationship(cascade="all, delete-orphan")
 
     def __repr__(self) -> str:
         return f"<Client(id={self.id}, slug={self.slug})>"
