@@ -89,7 +89,7 @@ export default function UploadInvoices() {
                 className="hidden"
                 onChange={handleFileChange}
               />
-            </>
+            </div>
           )}
         </div>
         
