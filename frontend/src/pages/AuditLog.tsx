@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react'
 import { api } from '../services/api'
-import { AuditLog } from '../types'
+import { AuditLog as AuditLogType } from '../types'
 
 export default function AuditLog() {
-  const [logs, setLogs] = useState<AuditLog[]>([])
+  const [logs, setLogs] = useState<AuditLogType[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {

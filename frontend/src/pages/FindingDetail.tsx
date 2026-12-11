@@ -44,8 +44,8 @@ export default function FindingDetail() {
             <span className="w-4 h-4 flex items-center justify-center rounded-full border border-gray-300">
               <svg className="w-3 h-3 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7v18" />
-              </path>
-            </svg>
+              </svg>
+            </span>
             <span className="ml-1">Back</span>
           </button>
           <button
@@ -56,8 +56,8 @@ export default function FindingDetail() {
             <span className="w-4 h-4 flex items-center justify-center rounded-full border border-red-300 text-red-600">
               <svg className="w-3 h-3 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-              </path>
-            </svg>
+              </svg>
+            </span>
             <span className="ml-1">Reject</span>
           </button>
           <button
@@ -68,8 +68,8 @@ export default function FindingDetail() {
             <span className="w-4 h-4 flex items-center justify-center rounded-full border border-green-300 text-green-600">
               <svg className="w-3 h-3 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-              </path>
-            </svg>
+              </svg>
+            </span>
             <span className="ml-1">Credit</span>
           </button>
           <button
@@ -80,8 +80,8 @@ export default function FindingDetail() {
             <span className="w-4 h-4 flex items-center justify-center rounded-full border border-blue-300 text-blue-600">
               <svg className="w-3 h-3 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </path>
-            </svg>
+              </svg>
+            </span>
             <span className="ml-1">Dispute</span>
           </button>
         </div>
@@ -145,7 +145,7 @@ export default function FindingDetail() {
               <p className="text-sm font-medium text-gray-900">{'NYC → LON'}</p>
             </div>
             <div className="flex items-center justify-between py-2 border-b border-gray-100">
-              <span className="text-sm text-gray-600">Weight</p>
+              <span className="text-sm text-gray-600">Weight</span>
               <p className="text-sm font-medium text-gray-900">{finding.shipment_ref?.weight_kg || 'N/A'} kg</p>
             </div>
             <div className="flex items-center justify-between py-2">
