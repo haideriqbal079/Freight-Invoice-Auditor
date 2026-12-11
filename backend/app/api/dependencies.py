@@ -57,3 +57,14 @@ async def get_client_context(
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> uuid.UUID:
     return current_user.client_id
+
+
+async def require_auditor_or_admin(
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> User:
+    if current_user.role not in ("admin", "auditor"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin or auditor role required",
+        )
+    return current_user

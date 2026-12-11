@@ -36,8 +36,8 @@ Phase 1 complete and verified (53 tests on PostgreSQL). Phase 2 complete and ver
 3. Audit rules engine with unit tests — COMPLETE (verified)
 4. Document extraction — COMPLETE (verified)
 5. LangGraph workflow and human approval — COMPLETE (verified)
-6. API and review dashboard — NEXT
-7. Evaluation, security checks, README
+6. API and review dashboard — IN PROGRESS
+7. Evaluation, security checks, README — NEXT
 
 ## Open Questions (resolved at Phase 1 approval)
 - Auth: email/password + JWT (MVP).
