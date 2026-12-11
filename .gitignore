@@ -1,42 +1,16 @@
-# Environment / secrets
 .env
-.env.local
-*.env
-
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-.eggs/
-build/
-dist/
-.venv/
+.env.*
+!.env.example
 venv/
-
-# pytest
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Alembic migrations are committed (do not ignore)
-
-# Docker / volumes
-.dockerignore
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Local test DBs
-*.db
-
-# Frontend (Phase 6)
+.venv/
+__pycache__/
 node_modules/
-frontend/.vite/
-frontend/dist/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.pyc
+.DS_Store
 
-# IDE
-.idea/
-.vscode/
-*.swp
-*.swo
+backend/*.egg-info/
