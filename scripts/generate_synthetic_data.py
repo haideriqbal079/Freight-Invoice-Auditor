@@ -10,6 +10,7 @@ Outputs:
 - data/synthetic/shipments.csv        shipment records
 - data/synthetic/invoices/*.pdf       ~100 invoices, 3 layouts, some scanned/rotated
 - data/ground_truth/*.json            ground truth (audit system NEVER reads)
+- data/seed/*.json                    demo seed data for database loading
 
 Error mix (40 erroneous of 100 invoices):
   wrong_rate, wrong_weight, unapproved_surcharge, miscalculated_surcharge,
@@ -757,6 +758,103 @@ def write_ground_truth(contracts, shipments, invoices, gt_invoices):
 
 
 # ---------------------------------------------------------------------------
+# Seed data (demo data for database loading)
+# ---------------------------------------------------------------------------
+def generate_seed_data(contracts, shipments, invoices, gt_invoices):
+    """Generate demo seed data for initial database population.
+
+    This data is marked as demo/sample data and is intended for
+    demonstration and manual testing purposes only. It is derived from
+    the synthetic generator output but reformatted for API ingestion.
+    """
+    SEED_DIR = DATA / "seed"
+    SEED_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Use the first contract and first few shipments as demo data
+    demo_client = {
+        "client_id": "demo-client-001",
+        "name": "Demo Freight Co.",
+        "slug": "demo-freight",
+        "contact_email": "admin@demo-freight.example.com",
+        "is_active": True,
+    }
+
+    demo_user = {
+        "user_id": "demo-admin-001",
+        "client_id": "demo-client-001",
+        "email": "admin@demo-freight.example.com",
+        "role": "admin",
+        "is_active": True,
+    }
+
+    # Demo agreements from first 2 contracts
+    demo_agreements = []
+    for c in contracts[:2]:
+        demo_agreements.append({
+            "agreement_id": f"demo-{c['contract_id'].lower()}",
+            "client_id": "demo-client-001",
+            "contract_id": c["contract_id"],
+            "carrier": c["carrier"],
+            "lane_id": c["lane_id"],
+            "status": "confirmed",
+            "effective_from": c["valid_from"],
+            "effective_to": c["valid_to"],
+            "notes": "Demo rate agreement — sample data",
+        })
+
+    # Demo shipments (first 10)
+    demo_shipments = []
+    for s in shipments[:10]:
+        demo_shipments.append({
+            "shipment_id": f"demo-{s['shipment_id'].lower()}",
+            "client_id": "demo-client-001",
+            "contract_id": s["contract_id"],
+            "lane_id": s["lane_id"],
+            "weight_kg": s["weight_kg"],
+            "pieces": s["pieces"],
+            "pickup_date": s["pickup_date"],
+            "delivery_date": s["delivery_date"],
+            "currency": s["currency"],
+            "status": "delivered",
+            "notes": "Demo shipment — sample data",
+        })
+
+    # Demo invoices (first 10, mix of correct and erroneous)
+    demo_invoices = []
+    for inv, gt in zip(invoices[:10], gt_invoices[:10]):
+        demo_invoices.append({
+            "invoice_id": f"demo-{inv['invoice_id'].lower()}",
+            "client_id": "demo-client-001",
+            "invoice_number": inv["invoice_number"],
+            "shipment_id": f"demo-{inv['shipment_id'].lower()}" if inv["shipment_id"] else None,
+            "contract_id": inv["contract_id"],
+            "issue_date": inv["issue_date"],
+            "currency": inv["currency"],
+            "total_billed": inv["total_billed"],
+            "status": "uploaded",
+            "is_erroneous": gt["error_type"] is not None,
+            "error_type": gt["error_type"],
+            "at_risk_amount": gt["at_risk_amount"],
+            "notes": "Demo invoice — sample data",
+        })
+
+    seed_data = {
+        "client": demo_client,
+        "user": demo_user,
+        "agreements": demo_agreements,
+        "shipments": demo_shipments,
+        "invoices": demo_invoices,
+        "note": "DEMO DATA — sample data for demonstration and manual testing only. Not production data.",
+        "generated_from": "synthetic generator seed 20260101",
+    }
+
+    with open(SEED_DIR / "seed_data.json", "w") as f:
+        json.dump(seed_data, f, indent=2)
+
+    return seed_data
+
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 def main():
@@ -791,11 +889,15 @@ def main():
     # Ground truth (audit system NEVER reads)
     manifest = write_ground_truth(contracts, shipments, invoices, gt_invoices)
 
+    # Seed data (demo data for database loading)
+    seed_data = generate_seed_data(contracts, shipments, invoices, gt_invoices)
+
     print(f"Generated {len(invoices)} invoices ({manifest['num_correct']} correct, {manifest['num_erroneous']} erroneous)")
     print(f"Error types: {manifest['error_type_counts']}")
     print(f"Contracts: {len(contracts)}, Shipments: {len(shipments)}")
     print(f"Output: {SYNTHETIC}")
     print(f"Ground truth: {GROUND_TRUTH}")
+    print(f"Seed data: {DATA / 'seed' / 'seed_data.json'}")
 
 
 if __name__ == "__main__":

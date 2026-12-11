@@ -49,7 +49,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await login(email, password)
   }
 
-  return {
+  const value = {
     user,
     isAuthenticated: !!user,
     isLoading,
@@ -57,6 +57,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     logout,
     register,
   }
+
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  )
 }
 
 export function useAuth() {

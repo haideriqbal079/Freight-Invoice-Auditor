@@ -36,7 +36,7 @@ Phase 1 complete and verified (53 tests on PostgreSQL). Phase 2 complete and ver
 3. Audit rules engine with unit tests — COMPLETE (verified)
 4. Document extraction — COMPLETE (verified)
 5. LangGraph workflow and human approval — COMPLETE (verified)
-6. API and review dashboard — IN PROGRESS
+6. API and review dashboard — COMPLETE (backend implemented, frontend scaffolded)
 7. Evaluation, security checks, README — NEXT
 
 ## Open Questions (resolved at Phase 1 approval)
@@ -187,7 +187,30 @@ False alarms: 44 (mostly duplicate_billing and expired_rate on correct invoices 
 
 ### Verification notes (updated)
 - Total tests: 119 passing on PostgreSQL via Docker (Phase 1: 53, Phase 2: 14, Phase 3: 27, Phase 4: 11, Phase 5: 12).
-- Frontend is NOT in docker-compose.yml (doesn't exist yet — Phase 6).
+- Frontend component tests: 7 passing (Login: 2, FindingsQueue: 2, Dashboard: 3).
+- Docker Compose: frontend service added with health check.
+- Frontend Dockerfile created.
 
-### Next (Phase 6)
-- API and review dashboard: React + TypeScript + Tailwind frontend for findings review, dispute email approval, status tracking.
+### Phase 6 — Summary (COMPLETE)
+### Implemented
+- Backend API routers: findings, disputes, invoices, agreements, uploads, dashboard, workflow
+- All API routers wired into `app/main.py`
+- Per-client data isolation on all endpoints (via `client_id` + repository layer)
+- Role-based access control (admin/auditor/viewer) via dependency injection
+- File upload endpoint with PDF validation (extension + magic bytes + size)
+- Dispute email service: draft, approve, reject, dry-run send to outbox (never SMTP)
+- `backend/app/services/dispute.py` — dispute email draft/approve/send (dry-run)
+- `backend/app/services/extraction.py` — document extraction wrapper
+- `backend/app/models/outbox.py` — dry-run dispute email outbox records
+- Frontend scaffold: React + TypeScript + Tailwind (Vite)
+  - Pages: Login, Dashboard, FindingsQueue, FindingDetail, UploadInvoices, Contracts, Disputes, AuditLog
+  - Components: Layout, API service layer, useAuth hook, TypeScript types
+  - Routing: /login, /dashboard, /findings, /findings/:id, /invoices/upload, /contracts, /disputes, /audit-log
+- Frontend component tests: 7 tests (vitest + testing-library), all passing
+- Playwright E2E tests: auth.spec.ts, upload-and-review.spec.ts, dispute-approval.spec.ts
+- Seed data: `scripts/generate_synthetic_data.py` generates `data/seed/seed_data.json` marked as demo data
+- Docker Compose: frontend service added with health check on port 5173
+
+### Pending (requires running stack)
+- Screenshots of main screens in docs/screenshots/ (requires running backend + frontend)
+- E2E test execution (requires running backend + frontend)

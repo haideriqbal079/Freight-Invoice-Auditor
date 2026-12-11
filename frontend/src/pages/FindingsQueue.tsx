@@ -3,8 +3,12 @@ import { Link } from 'react-router-dom'
 import { api } from '../services/api'
 import { Finding } from '../types'
 
-export default function FindingsQueue() {
-  const [findings, setFindings] = useState<Finding[]>([])
+interface FindingsQueueProps {
+  findings?: Finding[]
+}
+
+export default function FindingsQueue({ findings: propFindings }: FindingsQueueProps = {}) {
+  const [findings, setFindings] = useState<Finding[]>(propFindings ?? [])
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState({ type: '', severity: '', status: '' })
   const [search, setSearch] = useState('')
@@ -14,12 +18,22 @@ export default function FindingsQueue() {
   }, [filter, search])
 
   async function loadFindings() {
+    if (propFindings) {
+      let filtered = propFindings
+      if (filter.type) filtered = filtered.filter(f => f.finding_type === filter.type)
+      if (filter.severity) filtered = filtered.filter(f => f.severity === filter.severity)
+      if (filter.status) filtered = filtered.filter(f => f.status === filter.status)
+      if (search) filtered = filtered.filter(f => (f.description || '').toLowerCase().includes(search.toLowerCase()))
+      setFindings(filtered)
+      setLoading(false)
+      return
+    }
     setLoading(true)
     const params = new URLSearchParams()
-    if (filter.type) searchParams.set('finding_type', filter.type)
-    if (filter.severity) searchParams.set('severity', filter.severity)
-    if (filter.status) searchParams.set('status', filter.status)
-    if (search) searchParams.set('search', search)
+    if (filter.type) params.set('finding_type', filter.type)
+    if (filter.severity) params.set('severity', filter.severity)
+    if (filter.status) params.set('status', filter.status)
+    if (search) params.set('search', search)
     
     try {
       const data = await api.listFindings({ skip: 0, limit: 100, ...filter })
@@ -53,7 +67,7 @@ export default function FindingsQueue() {
 
       {/* Filters */}
       <div className="flex flex-wrap gap-2">
-        <select className="border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none" value={filter.type} onChange={(e) => setFilter({...filter, type: e.target.value})}>
+        <select aria-label="Finding type filter" className="border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none" value={filter.type} onChange={(e) => setFilter({...filter, type: e.target.value})}>
           <option value="">All Finding Types</option>
           {typeOptions.map((t) => (
             <option key={t} value={t}>{t.replace(/_/g, ' ')}</option>
