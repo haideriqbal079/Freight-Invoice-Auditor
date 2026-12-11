@@ -3,8 +3,8 @@ import { API_BASE_URL } from '../config'
 const API_BASE = API_BASE_URL || 'http://localhost:8000'
 
 async function request<T>(
-  method: string,
   path: string,
+  method: string,
   body?: any,
   headers: Record<string, string> = {}
 ): Promise<T> {
@@ -56,7 +56,7 @@ export const api = {
     )
   },
   getInvoice: (id: string) => request<Invoice>(`/invoices/${id}`, 'GET'),
-  getInvoiceLines: (invoiceId: string) => request<InvoiceLine[]>(`/invoices/${invoice_id}/lines`, 'GET'),
+  getInvoiceLines: (invoiceId: string) => request<InvoiceLine[]>(`/invoices/${invoiceId}/lines`, 'GET'),
 
   // Findings
   listFindings: (params?: { skip?: number; limit?: number; finding_type?: string; severity?: string; status?: string }) => {
